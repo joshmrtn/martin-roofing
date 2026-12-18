@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && next-image-export-optimizer",
+    "serve": "pnpm build && wrangler dev",
     "lint": "eslint --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -35,7 +36,8 @@
     "prettier-plugin-merge": "^0.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.176.0"
   },
   "packageManager": "pnpm@12.21.0",
   "lint-staged": {
@@ -43,6 +45,6 @@
       "eslint --fix --max-warnings=0",
       "prettier --write"
     ],
-    "*.{json,css,md,yaml,yml}": "prettier --write"
+    "*.{json,jsonc,css,md,yaml,yml}": "prettier --write"
   }
 }

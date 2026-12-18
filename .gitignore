@@ -43,3 +43,6 @@ next-env.d.ts
 # next-image-export-optimizer (regenerated on every build)
 nextImageExportOptimizer/
 next-image-export-optimizer-hashes.json
+
+# wrangler (local dev state)
+.wrangler/
