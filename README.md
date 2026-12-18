@@ -22,4 +22,8 @@ North Shore of Massachusetts.
 
 <!-- TODO AI use statement -->
 
-<!-- TODO License, credits for photos/images -->
+## License and Credits
+
+All code and documentation in this repository are licensed under the
+[MIT License](./LICENSE). See the [CREDITS.md](./CREDITS.md) file for each
+third-party asset's source and license.
