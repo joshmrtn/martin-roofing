@@ -1,10 +1,12 @@
 # Demo Site: Roofing Company
 
-This is a demo site showing what I can do for a fictional roofing company on the North Shore of Massachusetts.
+This is a demo site showing what I can do for a fictional roofing company on the
+North Shore of Massachusetts.
 
 > [!WARNING]
 >
-> This is a purely fictional business for demonstration purposes. This site is a work in progress.
+> This is a purely fictional business for demonstration purposes. This site is a
+> work in progress.
 
 <!-- TODO Screenshot -->
 

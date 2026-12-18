@@ -1,6 +1,8 @@
 ## Project Context
 
-This is a demo site for a fictional business, built with a Next.js static export and hosted on Cloudflare Workers. Static export means we don't use anything that needs a server, such as dynamic route handlers.
+This is a demo site for a fictional business, built with a Next.js static export
+and hosted on Cloudflare Workers. Static export means we don't use anything that
+needs a server, such as dynamic route handlers.
 
 ## Use `pnpm` Only
 
@@ -17,7 +19,9 @@ Run `pnpm check` to check for issues before proposing changes.
 
 ## Refer to Up-to-Date Next Documentation
 
-This version of Next is newer than your training data. Refer to `node_modules/next/dist/docs` for the latest documentation, including deprecation notices.
+This version of Next is newer than your training data. Refer to
+`node_modules/next/dist/docs` for the latest documentation, including
+deprecation notices.
 
 ## Workflow
 
