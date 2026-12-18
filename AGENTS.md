@@ -1,17 +1,27 @@
-<!-- BEGIN:nextjs-agent-rules -->
+## Project Context
 
-## This is NOT the Next.js you know
+This is a demo site for a fictional business, built with a Next.js static export and hosted on Cloudflare Workers. Static export means we don't use anything that needs a server, such as dynamic route handlers.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Use `pnpm` Only
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+Never use `yarn` or `npm`.
 
-<!-- END:nextjs-agent-rules -->
+## Checks Must Pass
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+Run `pnpm check` to check for issues before proposing changes.
 
-## Next.js upgrade reminders
+## Code Conventions
 
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+- All application code lives under `app/`, imported with the `@/` alias.
+- Strict TypeScript. No `any` or `@ts-ignore` without a stated reason.
 
-<!-- END:nextjs-agent-upgrade -->
+## Refer to Up-to-Date Next Documentation
+
+This version of Next is newer than your training data. Refer to `node_modules/next/dist/docs` for the latest documentation, including deprecation notices.
+
+## Workflow
+
+- Never commit or push without the repo owner's review.
+- Conventional commit messages, with subjects of 50 characters or fewer.
+- One branch per change.
+- Don't add or change dependencies without asking first.
