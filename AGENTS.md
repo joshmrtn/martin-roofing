@@ -16,6 +16,8 @@ Run `pnpm check` to check for issues before proposing changes.
 
 - All application code lives under `app/`, imported with the `@/` alias.
 - Strict TypeScript. No `any` or `@ts-ignore` without a stated reason.
+- Images go through the optimized image wrapper (`app/ui/optimized-image.tsx`),
+  never `next/image` directly. Import images statically and pass to the wrapper.
 
 ## Refer to Up-to-Date Next Documentation
 
