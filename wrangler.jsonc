@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Also part of every workers.dev URL, including branch previews.
+  "name": "roofer-demo-site",
+  "compatibility_date": "2026-12-18",
+  "send_metrics": false,
+  // The site is a static export, so the Worker only serves files: no code runs.
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+  },
+  // Lets `wrangler preview` build branch previews. Empty means no preview-only overrides.
+  "previews": {},
+}
