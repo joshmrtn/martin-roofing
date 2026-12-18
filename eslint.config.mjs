@@ -19,6 +19,30 @@ const eslintConfig = defineConfig([
     rules: {
       // Allow apostrophes in JSX text, so contractions in copy need no escaping.
       'react/no-unescaped-entities': ['error', { forbid: ['>', '}', '"'] }],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'next/image',
+              message:
+                'Use OptimizedImage from @/app/ui/optimized-image, which works with the static export.',
+            },
+            {
+              name: 'next-image-export-optimizer',
+              message:
+                'Use OptimizedImage from @/app/ui/optimized-image, which adds development defaults.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The wrapper itself is the one place allowed to import the optimizer.
+    files: ['app/ui/optimized-image.tsx'],
+    rules: {
+      'no-restricted-imports': 'off',
     },
   },
 ]);
