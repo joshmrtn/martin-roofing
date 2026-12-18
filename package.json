@@ -9,7 +9,7 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm lint && pnpm build"
+    "check": "pnpm format:check && pnpm lint && pnpm build"
   },
   "dependencies": {
     "next": "16.5.2",
