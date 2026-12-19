@@ -1,13 +1,60 @@
 @import 'tailwindcss';
 
+/* TODO: Set the color of each semantic color token below, then delete those TODOs */
+/*
+ * Semantic color tokens. Components use these by role (`bg-surface`,
+ * `text-fg-muted`), never raw colors or Tailwind palette classes.
+ * Dark mode: redefine these variables, nothing else.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Page canvas; form inputs. */
+  --background: oklch(1 0 0); /* TODO: set color */
+  /* Blocks on the page: cards, panels, menus, modals. */
+  --surface: oklch(0.97 0 0); /* TODO: set color */
+
+  /* Main text: headings, body, labels, input values. */
+  --foreground: oklch(0.2 0 0); /* TODO: set color */
+  /* Supporting text: helper text, captions, placeholders. 4.5:1 on background and surface. */
+  --fg-muted: oklch(0.45 0 0); /* TODO: set color */
+
+  /* "Do this": identity, main action, links. */
+  --brand: oklch(0.35 0 0); /* TODO: set color */
+  /* Text and icons on a brand fill. */
+  --brand-fg: oklch(0.99 0 0); /* TODO: set color */
+  /* "Notice this": badges, ratings, results. Never the only sign of a click. */
+  --accent: oklch(0.6 0 0); /* TODO: set color */
+  /* Text and icons on an accent fill. */
+  --accent-fg: oklch(0.15 0 0); /* TODO: set color */
+
+  /* Edges needed to find or use a control. 3:1 on background and surface. */
+  --border: oklch(0.6 0 0); /* TODO: set color */
+  /* Separators only: dividers, list and table rows. */
+  --border-muted: oklch(0.9 0 0); /* TODO: set color */
+
+  /* Keyboard focus ring only. 3:1 on background and surface. */
+  --focus: oklch(0.3 0 0); /* TODO: set color */
+  /* Errors, invalid input, destructive actions. 4.5:1 as text. */
+  --danger: oklch(0.4 0 0); /* TODO: set color */
+  /* Confirmations, valid input. 4.5:1 as text. */
+  --success: oklch(0.4 0 0); /* TODO: set color */
 }
 
 @theme inline {
+  /* Remove Tailwind's default palette, so only the tokens above exist. */
+  --color-*: initial;
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
+  --color-fg-muted: var(--fg-muted);
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-border: var(--border);
+  --color-border-muted: var(--border-muted);
+  --color-focus: var(--focus);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
 }
 
 body {
