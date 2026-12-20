@@ -22,7 +22,7 @@ type OptimizedImageProps = Omit<ExportedImageProps, 'src'> & {
  * - `sizes` defaults to "auto", letting the browser pick a variant from the
  *   rendered width of lazy-loaded images. Callers can still pass their own.
  */
-export default function OptimizedImage({
+export function OptimizedImage({
   sizes = 'auto',
   unoptimized = process.env.NODE_ENV === 'development',
   ...props
