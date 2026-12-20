@@ -18,6 +18,9 @@ Run `pnpm check` to check for issues before proposing changes.
 - Strict TypeScript. No `any` or `@ts-ignore` without a stated reason.
 - Images go through the optimized image wrapper (`app/ui/optimized-image.tsx`),
   never `next/image` directly. Import images statically and pass to the wrapper.
+- Use `clsx` for conditional class names.
+- A component defines its own look, with optional variants. Its `className` prop
+  is only for layout (size, spacing, position).
 - Colors come from semantic tokens. No raw color values, and no Tailwind palette
   classes such as `blue-600`.
 
