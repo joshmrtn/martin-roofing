@@ -37,6 +37,15 @@
   --danger: oklch(0.4 0 0); /* TODO: set color */
   /* Confirmations, valid input. 4.5:1 as text. */
   --success: oklch(0.4 0 0); /* TODO: set color */
+
+  /* Shadow color only: elevation, never meaning. Opacity comes from the shadow scale. */
+  --shade: oklch(0 0 0); /* TODO: set color */
+  /* Highlight color only: light catching a raised edge. */
+  --highlight: oklch(1 0 0); /* TODO: set color */
+
+  /* How far hover and press shift a color's lightness. Flip the sign in dark mode. */
+  --hover-l: -0.05;
+  --active-l: -0.1;
 }
 
 @theme inline {
@@ -55,6 +64,40 @@
   --color-focus: var(--focus);
   --color-danger: var(--danger);
   --color-success: var(--success);
+  /* Interaction states, derived from the tokens above rather than picked. */
+  --color-brand-hover: oklch(from var(--brand) calc(l + var(--hover-l)) c h);
+  --color-brand-active: oklch(from var(--brand) calc(l + var(--active-l)) c h);
+
+  /*
+   * Tailwind's shadow scale, with the same geometry and opacity, colored by
+   * `--shade`. Reset first so no shadow uses a raw color. No `--shade` color
+   * utility: these already carry the color, and a color utility would drop
+   * their opacity.
+   */
+  --shadow-*: initial;
+  --shadow-2xs: 0 1px oklch(from var(--shade) l c h / 0.05);
+  --shadow-xs: 0 1px 2px 0 oklch(from var(--shade) l c h / 0.05);
+  --shadow-sm:
+    0 1px 3px 0 oklch(from var(--shade) l c h / 0.1),
+    0 1px 2px -1px oklch(from var(--shade) l c h / 0.1);
+  --shadow-md:
+    0 4px 6px -1px oklch(from var(--shade) l c h / 0.1),
+    0 2px 4px -2px oklch(from var(--shade) l c h / 0.1);
+  --shadow-lg:
+    0 10px 15px -3px oklch(from var(--shade) l c h / 0.1),
+    0 4px 6px -4px oklch(from var(--shade) l c h / 0.1);
+  --shadow-xl:
+    0 20px 25px -5px oklch(from var(--shade) l c h / 0.1),
+    0 8px 10px -6px oklch(from var(--shade) l c h / 0.1);
+  --shadow-2xl: 0 25px 50px -12px oklch(from var(--shade) l c h / 0.25);
+
+  --inset-shadow-*: initial;
+  --inset-shadow-2xs: inset 0 1px oklch(from var(--shade) l c h / 0.05);
+  --inset-shadow-xs: inset 0 1px 1px oklch(from var(--shade) l c h / 0.05);
+  --inset-shadow-sm: inset 0 2px 4px oklch(from var(--shade) l c h / 0.05);
+  /* Top-edge highlight for raised controls: `shadow-sm inset-shadow-highlight`. */
+  --inset-shadow-highlight: inset 0 1px
+    oklch(from var(--highlight) l c h / 0.25);
 }
 
 body {
