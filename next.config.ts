@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
 
-const nextConfig: NextConfig = {
+const baseConfig: NextConfig = {
   output: 'export',
   agentRules: false,
   experimental: {
@@ -34,4 +35,14 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Files named `*.dev.tsx` are routes only on the dev server, so dev-only
+// pages (such as the style guide) never reach the static export.
+export default function nextConfig(phase: string): NextConfig {
+  if (phase === PHASE_DEVELOPMENT_SERVER) {
+    return {
+      ...baseConfig,
+      pageExtensions: ['dev.tsx', 'tsx', 'ts', 'jsx', 'js'],
+    };
+  }
+  return baseConfig;
+}
