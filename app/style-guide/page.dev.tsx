@@ -5,6 +5,8 @@ import { Button, ButtonLink } from '@/app/ui/button';
 import { Card } from '@/app/ui/card';
 import { Input } from '@/app/ui/input';
 import { TextLink } from '@/app/ui/text-link';
+import { ColorTokens } from '@/app/style-guide/color-tokens';
+import { readColorTokens } from '@/app/style-guide/read-tokens';
 
 export const metadata: Metadata = {
   title: 'Style guide',
@@ -31,6 +33,10 @@ export default function StyleGuide() {
           Dev server only. Not part of the static export.
         </p>
       </header>
+
+      <Section title="Color Tokens">
+        <ColorTokens tokens={readColorTokens()} />
+      </Section>
 
       <Section title="Buttons">
         <div className="flex flex-wrap items-center gap-4">
