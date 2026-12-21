@@ -1,4 +1,8 @@
 import type { Metadata } from 'next';
+import { DemoNotice } from '@/app/ui/demo-notice';
+import { MobileActionBar } from '@/app/ui/mobile-action-bar';
+import { SiteFooter } from '@/app/ui/site-footer';
+import { SiteHeader } from '@/app/ui/site-header';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -9,7 +13,31 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <a
+          href="#main"
+          className="sr-only rounded-md bg-background px-4 py-2 font-semibold
+            outline-focus focus:not-sr-only focus:fixed focus:top-2 focus:left-2
+            focus:z-20 focus:outline-2"
+        >
+          Skip to content
+        </a>
+        {/* Fixed-position chrome stays outside the animated wrapper: a
+            `translate` on an ancestor would pin it to the wrapper instead
+            of the screen. */}
+        <div
+          className="flex flex-1 flex-col pb-(--action-bar-h)
+            motion-safe:animate-reveal-notice sm:pb-0"
+        >
+          <DemoNotice />
+          <SiteHeader />
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </main>
+          <SiteFooter />
+        </div>
+        <MobileActionBar />
+      </body>
     </html>
   );
 }

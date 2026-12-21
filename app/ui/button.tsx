@@ -55,6 +55,23 @@ export function Button({
 
 type ButtonLinkProps = ComponentProps<typeof Link> & ButtonStyle;
 
+type ButtonAnchorProps = ComponentProps<'a'> & ButtonStyle;
+
+/**
+ * A plain `<a>` styled as a button, for links that leave the site's routes
+ * (`tel:`, other sites). Use `ButtonLink` for pages on this site.
+ */
+export function ButtonAnchor({
+  variant,
+  size,
+  className,
+  ...props
+}: ButtonAnchorProps) {
+  return (
+    <a className={buttonClasses({ variant, size }, className)} {...props} />
+  );
+}
+
 /** A link styled as a button, for actions that go to another page. */
 export function ButtonLink({
   variant,
