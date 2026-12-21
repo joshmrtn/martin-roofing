@@ -1,3 +1,19 @@
+import { ClosingCta } from '@/app/home/closing-cta';
+import { Hero } from '@/app/home/hero';
+import { Reviews } from '@/app/home/reviews';
+import { ServiceArea } from '@/app/home/service-area';
+import { Services } from '@/app/home/services';
+import { WhyUs } from '@/app/home/why-us';
+
 export default function Home() {
-  return <h1>TODO: home page</h1>;
+  return (
+    <>
+      <Hero />
+      <Services />
+      <WhyUs />
+      <Reviews />
+      <ServiceArea />
+      <ClosingCta />
+    </>
+  );
 }
