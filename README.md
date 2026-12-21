@@ -1,7 +1,7 @@
-# Demo Site: Roofing Company
+# Martin Roofing (Demo Site)
 
-This is a demo site showing what I can do for a fictional roofing company on the
-North Shore of Massachusetts.
+This is a demo site showing what I can do for Martin Roofing, a fictional
+roofing company on the North Shore of Massachusetts.
 
 > [!WARNING]
 >
