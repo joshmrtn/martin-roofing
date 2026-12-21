@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { site } from '@/app/site';
 import { DemoNotice } from '@/app/ui/demo-notice';
 import { MobileActionBar } from '@/app/ui/mobile-action-bar';
 import { SiteFooter } from '@/app/ui/site-footer';
@@ -6,8 +7,14 @@ import { SiteHeader } from '@/app/ui/site-header';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'TODO: site title',
+  title: {
+    default: 'TODO: site title',
+    template: `%s | ${site.name}`,
+  },
   description: 'TODO: site description',
+  // A fictional business shouldn't turn up in search results. Only the meta
+  // tag: a robots.txt that blocks crawlers would hide this tag from them.
+  robots: { index: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
