@@ -26,7 +26,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export default function StyleGuide() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-12 p-8">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-12 p-8">
       <header>
         <h1 className="text-3xl font-bold">Style Guide</h1>
         <p className="text-fg-muted">
@@ -139,6 +139,6 @@ export default function StyleGuide() {
           </Card>
         </div>
       </Section>
-    </main>
+    </div>
   );
 }

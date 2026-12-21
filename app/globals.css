@@ -103,3 +103,31 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+/*
+ * Heights for the site chrome, so other rules can make room for it. The
+ * notice's fits two lines of text on phones and one from `sm` up.
+ */
+:root {
+  --notice-h: 3rem;
+  --action-bar-h: 4rem;
+
+  @variant sm {
+    --notice-h: 2.5rem;
+  }
+}
+
+/*
+ * The page starts shifted up by the notice's height, hiding it, then slides
+ * down to reveal it. Moving it with `translate` doesn't count as a layout
+ * shift, because nothing is laid out again. Used with `motion-safe:`.
+ */
+@theme {
+  --animate-reveal-notice: reveal-notice 500ms ease-out 300ms both;
+
+  @keyframes reveal-notice {
+    from {
+      translate: 0 calc(-1 * var(--notice-h));
+    }
+  }
+}
