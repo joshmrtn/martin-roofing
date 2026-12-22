@@ -1,9 +1,11 @@
 import clsx from 'clsx';
-import { useState, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useState, type ReactNode } from 'react';
 import { estimate } from '@/app/estimate/engine/estimate';
 import { parseAnswers, type IssueCode } from '@/app/estimate/engine/parse';
 import type { EstimateConfig, Field } from '@/app/estimate/engine/types';
 import { formatRange, initialValues } from '@/app/estimate/format';
+import { queryFromAnswers, valuesFromQuery } from '@/app/estimate/query';
 import { site } from '@/app/site';
 import { ButtonAnchor } from '@/app/ui/button';
 import { Card } from '@/app/ui/card';
@@ -46,17 +48,61 @@ function messageFor(field: Field, code: IssueCode): string {
 
 /**
  * An estimate form for any trade's config. The price updates as the visitor
- * answers. Rendered on the client: the config holds functions, which can't
- * be passed from a server component, so a client file imports it and
- * renders this.
+ * answers, and the answers are kept in the page URL so the estimate can be
+ * shared as a link. Rendered on the client: the config holds functions,
+ * which can't be passed from a server component, so a client file imports
+ * it and renders this.
  */
-export function Calculator({
+export function Calculator(props: CalculatorProps) {
+  // The page is prerendered without a URL, so the HTML holds the form at
+  // its defaults; reading the query string waits for the browser (Next
+  // requires the Suspense boundary for it, or the build fails).
+  return (
+    <Suspense
+      fallback={
+        <CalculatorForm
+          {...props}
+          initial={initialValues(props.config.fields)}
+        />
+      }
+    >
+      <CalculatorFromUrl {...props} />
+    </Suspense>
+  );
+}
+
+/** The form, starting from the answers in the URL's query string. */
+function CalculatorFromUrl(props: CalculatorProps) {
+  const params = useSearchParams();
+  return (
+    <CalculatorForm
+      {...props}
+      initial={valuesFromQuery(
+        props.config.fields,
+        new URLSearchParams(params)
+      )}
+    />
+  );
+}
+
+/**
+ * The form itself, starting from `initial` (only read on the first render).
+ * Each change to valid answers replaces the URL's query string, without a
+ * new history entry, so the back button leaves the page in one step.
+ */
+function CalculatorForm({
   config,
   extras,
   disclaimer,
   optionArt,
-}: CalculatorProps) {
-  const [values, setValues] = useState(() => initialValues(config.fields));
+  initial,
+}: CalculatorProps & { initial: Readonly<Record<string, string>> }) {
+  const [values, setValues] = useState(initial);
+  // A shared link with extras opens the drawer, so nothing in the price is
+  // hidden. Read once: after that, the visitor opens and closes it.
+  const [extrasOpen] = useState(() =>
+    extras.fields.some((id) => initial[id] !== initialValues(config.fields)[id])
+  );
   // The last answers that parsed. Typing 2400 passes through 2, 24 and 240,
   // all too small; the price stays put instead of flickering away.
   const [validValues, setValidValues] = useState(values);
@@ -73,7 +119,15 @@ export function Calculator({
   function set(id: string, value: string) {
     const next = { ...values, [id]: value };
     setValues(next);
-    if (parseAnswers(config.fields, next).ok) setValidValues(next);
+    const result = parseAnswers(config.fields, next);
+    if (!result.ok) return;
+    setValidValues(next);
+    const query = queryFromAnswers(config.fields, result.answers);
+    window.history.replaceState(
+      null,
+      '',
+      query ? `?${query}` : window.location.pathname
+    );
   }
   const touch = (id: string) =>
     setTouched((current) => new Set(current).add(id));
@@ -142,7 +196,10 @@ export function Calculator({
         onSubmit={(event) => event.preventDefault()}
       >
         {main.map(renderField)}
-        <details className="rounded-md border border-border-muted">
+        <details
+          open={extrasOpen}
+          className="rounded-md border border-border-muted"
+        >
           <summary
             className="cursor-pointer rounded-md p-4 font-medium outline-focus
               focus-visible:outline-2 focus-visible:outline-offset-2"
