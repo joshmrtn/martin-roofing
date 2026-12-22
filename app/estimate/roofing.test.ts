@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { estimate } from '@/app/estimate/engine/estimate';
 import { parseAnswers } from '@/app/estimate/engine/parse';
 import type { ChoiceField } from '@/app/estimate/engine/types';
+import { initialValues } from '@/app/estimate/format';
 import { roofing } from '@/app/estimate/roofing';
 
 /** A house with nothing extra, to change one answer at a time. */
@@ -83,6 +84,11 @@ describe('roofing estimate', () => {
       estimate(roofing, { ...colonial, pitch: 'steep' }).quantity
     ).toBeCloseTo(expected, 1);
   });
+
+  test('describes the roof size in square feet, to the nearest 100', () => {
+    expect(roofing.describeQuantity(12.006)).toBe('About 1,200 sq ft');
+    expect(roofing.describeQuantity(24.76)).toBe('About 2,500 sq ft');
+  });
 });
 
 describe('roofing config', () => {
@@ -106,14 +112,9 @@ describe('roofing config', () => {
     }
   });
 
-  test('accepts its own defaults', () => {
-    const defaults = Object.fromEntries(
-      roofing.fields.map((field) => [
-        field.id,
-        String(field.kind === 'count' ? 0 : field.default),
-      ])
+  test('accepts its own starting values', () => {
+    expect(parseAnswers(roofing.fields, initialValues(roofing.fields)).ok).toBe(
+      true
     );
-
-    expect(parseAnswers(roofing.fields, defaults).ok).toBe(true);
   });
 });

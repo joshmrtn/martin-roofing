@@ -51,6 +51,8 @@ export type AnswerReader = {
 /** A dollar range per unit of quantity for each option of a choice field. */
 export type PerUnitPrice = {
   field: string;
+  /** Names this part of the price in the breakdown. */
+  label: string;
   prices: Readonly<Record<string, Range>>;
 };
 
@@ -63,6 +65,8 @@ export type Multiplier = {
 /** A dollar range for each one of something a count field counts. */
 export type AddOn = {
   field: string;
+  /** Names this part of the price in the breakdown. */
+  label: string;
   each: Range;
 };
 
@@ -74,6 +78,10 @@ export type EstimateConfig = {
   fields: readonly Field[];
   /** The job's size in the trade's unit, such as roofing squares. */
   quantity(answers: AnswerReader): number;
+  /** Names the quantity in the breakdown, such as "Roof size". */
+  quantityLabel: string;
+  /** The quantity in words for the breakdown, such as "About 1,200 sq ft". */
+  describeQuantity(quantity: number): string;
   /** Per-unit prices, summed; the first is usually the material. */
   perUnit: readonly PerUnitPrice[];
   multipliers: readonly Multiplier[];
