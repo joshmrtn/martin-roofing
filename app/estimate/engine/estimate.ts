@@ -6,14 +6,7 @@ import type {
   EstimateLine,
   Range,
 } from './types';
-
-/**
- * Snaps an amount to whole cents. Floating-point math leaves noise such as
- * 5500.000000000001, which rounding up would turn into the next step.
- */
-function toCents(amount: number): number {
-  return Math.round(amount * 100) / 100;
-}
+import { roundOutward } from './range';
 
 /**
  * Reads answers by field id, and throws if one is missing or of the wrong
@@ -78,13 +71,9 @@ export function estimate(config: EstimateConfig, answers: Answers): Estimate {
       })),
   ];
 
-  const low = lines.reduce((sum, line) => sum + line.amount.low, 0);
-  const high = lines.reduce((sum, line) => sum + line.amount.high, 0);
-  const step = config.roundTo;
-  return {
-    low: Math.floor(toCents(low) / step) * step,
-    high: Math.ceil(toCents(high) / step) * step,
-    quantity,
-    lines,
+  const total = {
+    low: lines.reduce((sum, line) => sum + line.amount.low, 0),
+    high: lines.reduce((sum, line) => sum + line.amount.high, 0),
   };
+  return { ...roundOutward(total, config.roundTo), quantity, lines };
 }

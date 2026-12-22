@@ -49,9 +49,12 @@ const config: EstimateConfig = {
     },
   ],
   quantity: (answers) => answers.number('area') / 100,
+  quantityLabel: 'Size',
+  describeQuantity: (units) => `${units} units`,
   perUnit: [
     {
       field: 'material',
+      label: 'Material',
       prices: {
         basic: { low: 100, high: 200 },
         fancy: { low: 300, high: 500 },
@@ -59,6 +62,7 @@ const config: EstimateConfig = {
     },
     {
       field: 'removal',
+      label: 'Removal',
       prices: { none: { low: 0, high: 0 }, old: { low: 10, high: 20 } },
     },
   ],
@@ -96,7 +100,7 @@ describe('estimate', () => {
   describe('add-ons', () => {
     const withPosts: EstimateConfig = {
       ...config,
-      addOns: [{ field: 'posts', each: { low: 50, high: 80 } }],
+      addOns: [{ field: 'posts', label: 'Posts', each: { low: 50, high: 80 } }],
     };
 
     test('price each one counted', () => {
@@ -129,7 +133,7 @@ describe('estimate', () => {
   test('scales every line by the chosen multiplier', () => {
     const tall: EstimateConfig = {
       ...config,
-      addOns: [{ field: 'posts', each: { low: 50, high: 80 } }],
+      addOns: [{ field: 'posts', label: 'Posts', each: { low: 50, high: 80 } }],
       multipliers: [{ field: 'height', factors: { low: 1, tall: 1.5 } }],
     };
 
@@ -168,6 +172,7 @@ describe('estimate', () => {
         perUnit: [
           {
             field: 'material',
+            label: 'Material',
             prices: { basic: config.perUnit[0].prices.basic },
           },
         ],

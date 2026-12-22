@@ -1,0 +1,199 @@
+import clsx from 'clsx';
+import { useState, type ReactNode } from 'react';
+import { estimate } from '@/app/estimate/engine/estimate';
+import { parseAnswers, type IssueCode } from '@/app/estimate/engine/parse';
+import type { EstimateConfig, Field } from '@/app/estimate/engine/types';
+import { formatRange, initialValues } from '@/app/estimate/format';
+import { site } from '@/app/site';
+import { ButtonAnchor } from '@/app/ui/button';
+import { Card } from '@/app/ui/card';
+import { Input } from '@/app/ui/input';
+import { RadioGroup } from '@/app/ui/radio-group';
+
+type CalculatorProps = {
+  config: EstimateConfig;
+  /** Fields tucked into a drawer that opens on a yes-or-no question. */
+  extras: { summary: string; fields: readonly string[] };
+  /** Under the price: what the estimate is and isn't. */
+  disclaimer: ReactNode;
+  /** Pictures for choice options, by field id, then option id. */
+  optionArt?: Readonly<Record<string, Readonly<Record<string, ReactNode>>>>;
+};
+
+/** How much each breakdown line is rounded, so it doesn't look exact. */
+const lineRoundTo = 100;
+
+const count = (n: number) => n.toLocaleString('en-US');
+
+function messageFor(field: Field, code: IssueCode): string {
+  switch (code) {
+    case 'required':
+      return field.kind === 'choice' ? 'Choose an option' : 'Enter a number';
+    case 'notANumber':
+      return 'Enter a number, like 1,800';
+    case 'notAWholeNumber':
+      return 'Enter a whole number';
+    case 'tooSmall':
+    case 'tooBig': {
+      const min = field.kind === 'number' ? field.min : 0;
+      const max = field.kind === 'choice' ? 0 : field.max;
+      return `Enter a number from ${count(min)} to ${count(max)}`;
+    }
+    case 'unknownOption':
+      return 'Choose an option';
+  }
+}
+
+/**
+ * An estimate form for any trade's config. The price updates as the visitor
+ * answers. Rendered on the client: the config holds functions, which can't
+ * be passed from a server component, so a client file imports it and
+ * renders this.
+ */
+export function Calculator({
+  config,
+  extras,
+  disclaimer,
+  optionArt,
+}: CalculatorProps) {
+  const [values, setValues] = useState(() => initialValues(config.fields));
+  // The last answers that parsed. Typing 2400 passes through 2, 24 and 240,
+  // all too small; the price stays put instead of flickering away.
+  const [validValues, setValidValues] = useState(values);
+  // Errors wait until the visitor leaves a field, so typing isn't scolded.
+  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
+
+  const parsed = parseAnswers(config.fields, values);
+  const lastValid = parseAnswers(config.fields, validValues);
+  const result = lastValid.ok ? estimate(config, lastValid.answers) : undefined;
+  // Dim the price while a shown error means it's out of date.
+  const stale =
+    !parsed.ok && Object.keys(parsed.issues).some((id) => touched.has(id));
+
+  function set(id: string, value: string) {
+    const next = { ...values, [id]: value };
+    setValues(next);
+    if (parseAnswers(config.fields, next).ok) setValidValues(next);
+  }
+  const touch = (id: string) =>
+    setTouched((current) => new Set(current).add(id));
+
+  function renderField(field: Field) {
+    if (field.kind === 'choice') {
+      return (
+        <RadioGroup
+          key={field.id}
+          legend={field.label}
+          name={field.id}
+          value={values[field.id]}
+          onChange={(value) => set(field.id, value)}
+          options={field.options.map((option) => ({
+            value: option.id,
+            label: option.label,
+            art: optionArt?.[field.id]?.[option.id],
+          }))}
+        />
+      );
+    }
+    const code = parsed.ok ? undefined : parsed.issues[field.id];
+    return (
+      <Input
+        key={field.id}
+        name={field.id}
+        label={
+          field.kind === 'number' && field.unit
+            ? `${field.label} (${field.unit})`
+            : field.label
+        }
+        value={values[field.id]}
+        onChange={(event) => set(field.id, event.target.value)}
+        onBlur={() => touch(field.id)}
+        error={
+          code && touched.has(field.id) ? messageFor(field, code) : undefined
+        }
+        // A text field, not type="number", so "1,800" can be typed; counts
+        // are small, so their steppers help.
+        {...(field.kind === 'count'
+          ? { type: 'number', min: 0, max: field.max, step: 1 }
+          : { type: 'text' })}
+        inputMode="numeric"
+        autoComplete="off"
+        className="max-w-xs"
+      />
+    );
+  }
+
+  const main = config.fields.filter(
+    (field) => !extras.fields.includes(field.id)
+  );
+  const drawer = config.fields.filter((field) =>
+    extras.fields.includes(field.id)
+  );
+  const labelFor = (field: string) =>
+    [...config.perUnit, ...config.addOns].find((rule) => rule.field === field)
+      ?.label ?? field;
+
+  return (
+    <div className="grid items-start gap-10 lg:grid-cols-[1fr_22rem]">
+      {/* No submit: the estimate updates as they answer. The handler keeps
+          Enter in a text field from reloading the page. */}
+      <form
+        className="flex flex-col gap-8"
+        onSubmit={(event) => event.preventDefault()}
+      >
+        {main.map(renderField)}
+        <details className="rounded-md border border-border-muted">
+          <summary
+            className="cursor-pointer rounded-md p-4 font-medium outline-focus
+              focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {extras.summary}
+          </summary>
+          <div className="flex flex-col gap-6 px-4 pb-4">
+            {drawer.map(renderField)}
+          </div>
+        </details>
+      </form>
+
+      <Card className="flex flex-col gap-4 lg:sticky lg:top-8">
+        <h2 className="text-xl font-bold tracking-tight">Your Estimate</h2>
+        {result && (
+          <div
+            className={clsx('flex flex-col gap-4 transition-opacity', {
+              'opacity-50': stale,
+            })}
+          >
+            {/* Only the price is announced when it changes, not the
+                breakdown under it, and always in full (aria-atomic), not
+                just the digits that changed. */}
+            <output
+              aria-live="polite"
+              aria-atomic
+              className="text-3xl font-bold tracking-tight"
+            >
+              {formatRange(result)}
+            </output>
+            <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
+              <dt className="text-fg-muted">{config.quantityLabel}</dt>
+              <dd className="text-right">
+                {config.describeQuantity(result.quantity)}
+              </dd>
+              {result.lines.map((line) => (
+                <div key={line.field} className="contents">
+                  <dt className="text-fg-muted">{labelFor(line.field)}</dt>
+                  <dd className="text-right">
+                    {formatRange(line.amount, lineRoundTo)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+        <p className="text-sm text-fg-muted">{disclaimer}</p>
+        <ButtonAnchor href={site.phone.href} size="lg">
+          Call for a Free Consultation
+        </ButtonAnchor>
+      </Card>
+    </div>
+  );
+}

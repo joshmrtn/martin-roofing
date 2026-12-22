@@ -88,10 +88,14 @@ export const roofing: EstimateConfig = {
     const roofArea = footprint * overhang * entryFor(pitchArea, 'pitch', pitch);
     return roofArea / 100;
   },
+  quantityLabel: 'Roof size',
+  describeQuantity: (squares) =>
+    `About ${(Math.round(squares) * 100).toLocaleString('en-US')} sq ft`,
 
   perUnit: [
     {
       field: 'material',
+      label: 'Material',
       prices: {
         asphalt: { low: 600, high: 900 },
         metal: { low: 1100, high: 1600 },
@@ -102,6 +106,7 @@ export const roofing: EstimateConfig = {
     {
       // Including disposal.
       field: 'layers',
+      label: 'Tear-off',
       prices: {
         '1': { low: 150, high: 225 },
         '2': { low: 225, high: 325 },
@@ -118,9 +123,13 @@ export const roofing: EstimateConfig = {
 
   addOns: [
     // Reflashing around each chimney.
-    { field: 'chimneys', each: { low: 400, high: 1200 } },
+    {
+      field: 'chimneys',
+      label: 'Chimney flashing',
+      each: { low: 400, high: 1200 },
+    },
     // A new skylight with new flashing.
-    { field: 'skylights', each: { low: 600, high: 1800 } },
+    { field: 'skylights', label: 'Skylights', each: { low: 600, high: 1800 } },
   ],
 
   roundTo: 500,
