@@ -15,7 +15,8 @@ Run `pnpm check` to check for issues before proposing changes.
 ## Code Conventions
 
 - All application code lives under `app/`, imported with the `@/` alias.
-- Strict TypeScript. No `any` or `@ts-ignore` without a stated reason.
+- Strict TypeScript. No `any` or `@ts-ignore` without a stated reason. Use `zod`
+  where outside data comes in.
 - Images go through the optimized image wrapper (`app/ui/optimized-image.tsx`),
   never `next/image` directly. Import images statically and pass to the wrapper.
 - Use `clsx` for conditional class names.
