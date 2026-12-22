@@ -5,8 +5,10 @@ import { Section } from '@/app/ui/section';
 /** The last ask before the footer: the same two actions as the hero. */
 export function ClosingCta() {
   return (
-    <Section id="get-started" title="TODO: closing heading" tone="surface">
-      <p className="text-lg text-fg-muted">TODO: closing line</p>
+    <Section id="get-started" title="Buy Peace of Mind" tone="surface">
+      <p className="text-lg text-fg-muted">
+        Get an estimate, or call us for a quote.
+      </p>
       <div className="flex flex-wrap gap-4">
         <ButtonLink href="/estimate" size="lg">
           Free Estimate

@@ -12,9 +12,11 @@ export function Hero() {
             id="hero-heading"
             className="text-4xl font-bold tracking-tight sm:text-5xl"
           >
-            TODO: hero headline
+            A Roof Over Your Head
           </h1>
-          <p className="text-lg text-fg-muted">TODO: hero supporting line</p>
+          <p className="text-lg text-fg-muted">
+            A new roof buys peace of mind for years to come.
+          </p>
           <div className="flex flex-wrap gap-4">
             <ButtonLink href="/estimate" size="lg">
               Free Estimate

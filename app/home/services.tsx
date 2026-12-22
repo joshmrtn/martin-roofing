@@ -2,16 +2,25 @@ import { Card } from '@/app/ui/card';
 import { Section } from '@/app/ui/section';
 
 const services = [
-  { title: 'TODO: service 1', text: 'TODO: service 1 description' },
-  { title: 'TODO: service 2', text: 'TODO: service 2 description' },
-  { title: 'TODO: service 3', text: 'TODO: service 3 description' },
-  { title: 'TODO: service 4', text: 'TODO: service 4 description' },
+  {
+    title: 'Roof Replacement',
+    text: 'Full replacement of your roof. We tear off the old, worn-out roof and install a brand-new roofing system.',
+  },
+  {
+    title: 'Roof Repair',
+    text: 'Got leaks? We can fix missing or damaged shingles, damaged flashing, and other issues.',
+  },
+  { title: 'New Construction', text: 'A brand-new roof on a brand-new house.' },
+  {
+    title: 'Roof Inspection',
+    text: 'We can assess your roof to check for damage and wear.',
+  },
 ];
 
 /** What the business offers, one card per service. */
 export function Services() {
   return (
-    <Section id="services" title="TODO: services heading" tone="surface">
+    <Section id="services" title="What We Offer" tone="surface">
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {services.map((service) => (
           <li key={service.title}>

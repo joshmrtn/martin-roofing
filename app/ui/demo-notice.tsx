@@ -17,8 +17,8 @@ export function DemoNotice() {
     >
       <Container className="flex items-center justify-center py-1 text-center">
         <p>
-          This site is a demo, not a real business.{' '}
-          <TextAnchor href={site.authorUrl}>TODO: link to Josh</TextAnchor>
+          This site is a demo, not a real business. Built by{' '}
+          <TextAnchor href={site.authorUrl}>Josh Martin</TextAnchor>
         </p>
       </Container>
     </aside>

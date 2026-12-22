@@ -8,10 +8,11 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'TODO: site title',
+    default: 'Martin Roofing',
     template: `%s | ${site.name}`,
   },
-  description: 'TODO: site description',
+  description:
+    'A demo site for a fictional roofing company, Martin Roofing. Built by Josh Martin.',
   // A fictional business shouldn't turn up in search results. Only the meta
   // tag: a robots.txt that blocks crawlers would hide this tag from them.
   robots: { index: false },
