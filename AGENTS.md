@@ -23,6 +23,7 @@ Run `pnpm check` to check for issues before proposing changes.
   is only for layout (size, spacing, position).
 - Colors come from semantic tokens. No raw color values, and no Tailwind palette
   classes such as `blue-600`.
+- UI text uses title case for headings and buttons; sentence case elsewhere.
 
 ## Refer to Up-to-Date Next Documentation
 
