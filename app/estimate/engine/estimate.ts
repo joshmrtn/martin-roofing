@@ -37,7 +37,7 @@ function reader(answers: Answers): AnswerReader {
 }
 
 /** Looks up the entry for the chosen option, and throws if there is none. */
-function entryFor<T>(
+export function entryFor<T>(
   table: Readonly<Record<string, T>>,
   field: string,
   option: string
