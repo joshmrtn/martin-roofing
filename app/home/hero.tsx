@@ -1,6 +1,8 @@
+import heroImage from '@/public/images/hero-roofs.jpg';
 import { site } from '@/app/site';
 import { ButtonAnchor, ButtonLink } from '@/app/ui/button';
 import { Container } from '@/app/ui/container';
+import { OptimizedImage } from '@/app/ui/optimized-image';
 
 /** The first screen: what the business does, and the two ways to act. */
 export function Hero() {
@@ -26,13 +28,19 @@ export function Hero() {
             </ButtonAnchor>
           </div>
         </div>
-        {/* Placeholder until the hero photo is chosen. */}
-        <div
-          className="flex aspect-4/3 items-center justify-center rounded-lg
-            border-2 border-dashed border-border text-fg-muted"
-        >
-          TODO: hero photo
-        </div>
+        {/* Above the fold, so it loads right away instead of lazily. Cropped
+            to 4:3 from the right, which keeps the turret in frame. The photo
+            only sets the mood (the text carries the message), so its alt is
+            empty on purpose: screen readers skip it. */}
+        <OptimizedImage
+          src={heroImage}
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          sizes="(min-width: 72rem) 532px, (min-width: 64rem) 50vw, 100vw"
+          className="aspect-4/3 h-auto w-full rounded-lg object-cover
+            object-right"
+        />
       </Container>
     </section>
   );
