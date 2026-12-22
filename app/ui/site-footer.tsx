@@ -20,11 +20,11 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-col gap-1 text-fg-muted sm:items-end">
           <p>
-            This site is a demo, not a real business.{' '}
-            <TextAnchor href={site.authorUrl}>TODO: link to Josh</TextAnchor>
+            This site is a demo, not a real business. Built by{' '}
+            <TextAnchor href={site.authorUrl}>Josh Martin</TextAnchor>
           </p>
           <TextAnchor href={site.sourceUrl} className="self-start sm:self-end">
-            TODO: source code link
+            Source code on GitHub
           </TextAnchor>
           <p>© 2026 {site.name}</p>
         </div>

@@ -2,9 +2,20 @@ import { Card } from '@/app/ui/card';
 import { Section } from '@/app/ui/section';
 
 const reviews = [
-  { quote: 'TODO: review 1', author: 'TODO: reviewer 1' },
-  { quote: 'TODO: review 2', author: 'TODO: reviewer 2' },
-  { quote: 'TODO: review 3', author: 'TODO: reviewer 3' },
+  {
+    quote: "I've never been happier than when I worked with Martin Roofing!",
+    author: 'Greg M.',
+  },
+  {
+    quote:
+      'My roof was leaking, and nobody could figure it out. Martin Roofing fixed it fast.',
+    author: 'Janice P.',
+  },
+  {
+    quote:
+      "When I bought my house, Martin Roofing inspected it for me and found problems I didn't even think to ask about.",
+    author: 'Anthony A.',
+  },
 ];
 
 /**
@@ -13,8 +24,8 @@ const reviews = [
  */
 export function Reviews() {
   return (
-    <Section id="reviews" title="TODO: reviews heading" tone="surface">
-      <p className="text-fg-muted">TODO: overall rating, as text</p>
+    <Section id="reviews" title="Our Customers Love Us" tone="surface">
+      <p className="text-fg-muted">4.9 average from 142 reviews</p>
       <ul className="grid gap-6 lg:grid-cols-3">
         {reviews.map((review) => (
           <li key={review.author}>
