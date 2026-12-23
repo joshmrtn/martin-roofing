@@ -1,7 +1,11 @@
 'use client';
 
-import { ArtFrame } from '@/app/estimate/art/art-frame';
+import asphaltPhoto from '@/public/images/material-asphalt.jpg';
+import cedarPhoto from '@/public/images/material-cedar.jpg';
+import metalPhoto from '@/public/images/material-metal.jpg';
+import slatePhoto from '@/public/images/material-slate.jpg';
 import { LayersArt } from '@/app/estimate/art/layers-art';
+import { MaterialPhoto } from '@/app/estimate/art/material-photo';
 import { PitchArt } from '@/app/estimate/art/pitch-art';
 import { StoriesArt } from '@/app/estimate/art/stories-art';
 import { Calculator } from '@/app/estimate/calculator';
@@ -35,13 +39,11 @@ export function RoofingCalculator() {
           medium: <PitchArt pitch="medium" />,
           steep: <PitchArt pitch="steep" />,
         },
-        // TODO: close-up photo thumbnails of each material (Josh's picks),
-        // through OptimizedImage, with CREDITS.md entries.
         material: {
-          asphalt: <ArtFrame />,
-          metal: <ArtFrame />,
-          cedar: <ArtFrame />,
-          slate: <ArtFrame />,
+          asphalt: <MaterialPhoto src={asphaltPhoto} />,
+          metal: <MaterialPhoto src={metalPhoto} />,
+          cedar: <MaterialPhoto src={cedarPhoto} />,
+          slate: <MaterialPhoto src={slatePhoto} />,
         },
         layers: {
           '1': <LayersArt layers={1} />,

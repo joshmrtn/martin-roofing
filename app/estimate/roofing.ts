@@ -58,7 +58,7 @@ export const roofing: EstimateConfig = {
       id: 'material',
       label: 'Material',
       options: [
-        { id: 'asphalt', label: 'Architectural asphalt shingles' },
+        { id: 'asphalt', label: 'Asphalt shingles' },
         { id: 'metal', label: 'Standing-seam metal' },
         { id: 'cedar', label: 'Cedar shake' },
         { id: 'slate', label: 'Slate' },
