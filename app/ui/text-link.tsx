@@ -26,3 +26,21 @@ export function TextLink({ className, ...props }: ComponentProps<typeof Link>) {
 export function TextAnchor({ className, ...props }: ComponentProps<'a'>) {
   return <a className={textLinkClasses(className)} {...props} />;
 }
+
+/**
+ * A `<button>` styled as `TextLink`, for an action inside running text, such
+ * as opening a dialog. Defaults to `type="button"`.
+ */
+export function TextButton({
+  className,
+  type = 'button',
+  ...props
+}: ComponentProps<'button'>) {
+  return (
+    <button
+      type={type}
+      className={textLinkClasses(clsx('cursor-pointer', className))}
+      {...props}
+    />
+  );
+}

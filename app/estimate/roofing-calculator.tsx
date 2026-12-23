@@ -10,6 +10,7 @@ import { PitchArt } from '@/app/estimate/art/pitch-art';
 import { StoriesArt } from '@/app/estimate/art/stories-art';
 import { Calculator } from '@/app/estimate/calculator';
 import { roofing } from '@/app/estimate/roofing';
+import { InfoDialog } from '@/app/ui/info-dialog';
 
 /**
  * The roofing calculator: the client entry point that hands the roofing
@@ -24,9 +25,30 @@ export function RoofingCalculator() {
         fields: ['chimneys', 'skylights'],
       }}
       disclaimer={
-        // TODO: link "Learn more about how our estimates work." once there's
-        // a page or section to send it to.
-        'This price is an estimate only: a real quote requires seeing your actual roof.'
+        <>
+          This price is an estimate only: a real quote requires seeing your
+          actual roof.{' '}
+          <InfoDialog
+            trigger="Learn more about how our estimates work."
+            title="How Our Estimates Work"
+          >
+            <p>
+              The calculator uses your living area and number of stories to
+              estimate roof area. Steeper roofs use more material and take more
+              work, so they lead to a higher price range.
+            </p>
+            <p>
+              The price is only a range because material prices, the season, and
+              the condition of your roof deck can all change the final price.
+              The calculator also leaves out attached garages, rotted boards
+              found during tear-off, permits, and unusual roof shapes.
+            </p>
+            <p>
+              A real quote happens after an inspection so we can give you a more
+              accurate answer.
+            </p>
+          </InfoDialog>
+        </>
       }
       optionArt={{
         stories: {
