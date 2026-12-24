@@ -45,3 +45,7 @@ export function queryFromAnswers(
   }
   return params.toString();
 }
+
+/** A link to `path` with a query string, leaving off the "?" when it's empty. */
+export const hrefWithQuery = (path: string, query: string): string =>
+  query ? `${path}?${query}` : path;

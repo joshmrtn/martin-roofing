@@ -59,7 +59,9 @@ type ButtonAnchorProps = ComponentProps<'a'> & ButtonStyle;
 
 /**
  * A plain `<a>` styled as a button, for links that leave the site's routes
- * (`tel:`, other sites). Use `ButtonLink` for pages on this site.
+ * (`tel:`, other sites) and for jumps within the page (`#id`): Next's
+ * router ignores a click on the hash already in the URL, while the browser
+ * jumps every time. Use `ButtonLink` for pages on this site.
  */
 export function ButtonAnchor({
   variant,

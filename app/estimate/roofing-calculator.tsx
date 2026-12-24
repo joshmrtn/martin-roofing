@@ -9,17 +9,27 @@ import { MaterialPhoto } from '@/app/estimate/art/material-photo';
 import { PitchArt } from '@/app/estimate/art/pitch-art';
 import { StoriesArt } from '@/app/estimate/art/stories-art';
 import { Calculator } from '@/app/estimate/calculator';
+import { estimatePath } from '@/app/estimate/links';
 import { roofing } from '@/app/estimate/roofing';
 import { InfoDialog } from '@/app/ui/info-dialog';
 
 /**
  * The roofing calculator: the client entry point that hands the roofing
- * config to the generic calculator.
+ * config to the generic calculator. Its home is `/estimate`; `embedded`
+ * places it on another page, under that page's section heading, where it
+ * leaves the URL alone and shares links to `/estimate`.
  */
-export function RoofingCalculator() {
+export function RoofingCalculator({
+  embedded = false,
+}: {
+  embedded?: boolean;
+}) {
   return (
     <Calculator
       config={roofing}
+      sharePath={estimatePath}
+      keepInUrl={!embedded}
+      headingLevel={embedded ? 3 : 2}
       extras={{
         summary: 'Do you have chimneys or skylights?',
         fields: ['chimneys', 'skylights'],

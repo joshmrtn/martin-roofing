@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import type { Field } from '@/app/estimate/engine/types';
-import { queryFromAnswers, valuesFromQuery } from '@/app/estimate/query';
+import {
+  hrefWithQuery,
+  queryFromAnswers,
+  valuesFromQuery,
+} from '@/app/estimate/query';
 
 const fields: readonly Field[] = [
   {
@@ -97,5 +101,15 @@ describe('queryFromAnswers', () => {
       material: 'fancy',
       posts: '3',
     });
+  });
+});
+
+describe('hrefWithQuery', () => {
+  test('adds the query after a "?"', () => {
+    expect(hrefWithQuery('/estimate', 'area=2400')).toBe('/estimate?area=2400');
+  });
+
+  test('leaves off the "?" for an empty query', () => {
+    expect(hrefWithQuery('/estimate', '')).toBe('/estimate');
   });
 });

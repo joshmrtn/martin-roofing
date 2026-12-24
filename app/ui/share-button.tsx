@@ -11,6 +11,11 @@ type ShareButtonProps = {
   failedMessage: string;
   /** Title for the share sheet, where the device shows one. */
   title?: string;
+  /**
+   * The link to share; a relative one is resolved against the current page.
+   * Defaults to the current page.
+   */
+  url?: string;
   className?: string;
 };
 
@@ -18,7 +23,7 @@ type ShareButtonProps = {
 const messageMs = 4000;
 
 /**
- * Shares the current page's URL: through the device's share sheet where
+ * Shares a link, the current page's by default: through the device's share sheet where
  * the browser has one (most phones, some desktops), else by copying it.
  */
 export function ShareButton({
@@ -26,6 +31,7 @@ export function ShareButton({
   copiedMessage,
   failedMessage,
   title,
+  url,
   className,
 }: ShareButtonProps) {
   const [message, setMessage] = useState('');
@@ -41,7 +47,10 @@ export function ShareButton({
   async function share() {
     // Cleared first, so a second copy is announced again.
     setMessage('');
-    const data = { title, url: window.location.href };
+    const data = {
+      title,
+      url: new URL(url ?? '', window.location.href).href,
+    };
     if ('canShare' in navigator && navigator.canShare(data)) {
       try {
         await navigator.share(data);
