@@ -20,7 +20,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    // The attribute tells Next to turn smooth scrolling off while it moves
+    // between pages, so only jumps within a page glide.
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className="h-full antialiased"
+    >
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
