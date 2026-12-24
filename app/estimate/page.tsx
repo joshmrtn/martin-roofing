@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import aerialImage from '@/public/images/aerial-roof.jpg';
+import { calculatorId } from '@/app/estimate/links';
 import { RoofingCalculator } from '@/app/estimate/roofing-calculator';
 import { Container } from '@/app/ui/container';
 import { OptimizedImage } from '@/app/ui/optimized-image';
@@ -33,7 +34,10 @@ export default function Estimate() {
           className="aspect-4/3 h-auto w-full rounded-lg object-cover"
         />
       </div>
-      <RoofingCalculator />
+      {/* The target of the site's "Free Estimate" buttons on this page. */}
+      <div id={calculatorId} className="scroll-mt-8">
+        <RoofingCalculator />
+      </div>
     </Container>
   );
 }
