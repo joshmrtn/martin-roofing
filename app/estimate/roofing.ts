@@ -20,8 +20,12 @@ const pitchArea: Record<string, number> = {
 /** Eaves overhang: about 1.5 ft all around a 30 × 40 ft house. */
 const overhang = 1.15;
 
+const squareFeet = (area: number) => area.toLocaleString('en-US');
+
 export const roofing: EstimateConfig = {
   fields: [
+    // For a visitor who has the size from a quote or their own measuring.
+    { kind: 'toggle', id: 'knownSize', label: 'I know my roof size' },
     {
       kind: 'number',
       id: 'livingArea',
@@ -30,6 +34,20 @@ export const roofing: EstimateConfig = {
       max: 10_000,
       default: 1800,
       unit: 'sq ft',
+      showWhen: { field: 'knownSize', is: false },
+    },
+    {
+      // From about 400 sq ft of living area on one low floor to 10,000 on
+      // one steep floor.
+      kind: 'number',
+      id: 'roofArea',
+      label: 'Roof area',
+      min: 500,
+      max: 15_000,
+      default: 2000,
+      unit: 'sq ft',
+      hint: 'One roofing "square" is 100 square feet of roof surface area, so 25 squares is 2,500 sq ft.',
+      showWhen: { field: 'knownSize', is: true },
     },
     {
       kind: 'choice',
@@ -81,6 +99,8 @@ export const roofing: EstimateConfig = {
   ],
 
   quantity(answers) {
+    // A measured roof area already includes the slope and the overhang.
+    if (answers.toggle('knownSize')) return answers.number('roofArea') / 100;
     const stories = answers.choice('stories');
     const pitch = answers.choice('pitch');
     const footprint =
@@ -89,8 +109,10 @@ export const roofing: EstimateConfig = {
     return roofArea / 100;
   },
   quantityLabel: 'Roof size',
-  describeQuantity: (squares) =>
-    `About ${(Math.round(squares) * 100).toLocaleString('en-US')} sq ft`,
+  describeQuantity: (squares, answers) =>
+    answers.toggle('knownSize')
+      ? `${squareFeet(answers.number('roofArea'))} sq ft`
+      : `About ${squareFeet(Math.round(squares) * 100)} sq ft`,
 
   perUnit: [
     {

@@ -104,6 +104,51 @@ describe('queryFromAnswers', () => {
   });
 });
 
+describe('a toggle that shows a field', () => {
+  const switched: readonly Field[] = [
+    ...fields,
+    { kind: 'toggle', id: 'known', label: 'Known' },
+    {
+      kind: 'number',
+      id: 'size',
+      label: 'Size',
+      min: 1,
+      max: 10,
+      default: 5,
+      showWhen: { field: 'known', is: true },
+    },
+  ];
+  const base = { area: 1000, material: 'basic', posts: 0 };
+
+  test('leaves the toggle and its hidden field out while it is off', () => {
+    expect(queryFromAnswers(switched, { ...base, known: false })).toBe('');
+  });
+
+  test('lists the toggle and the shown field while it is on', () => {
+    expect(queryFromAnswers(switched, { ...base, known: true, size: 8 })).toBe(
+      'known=true&size=8'
+    );
+  });
+
+  test('round-trips through valuesFromQuery', () => {
+    const query = queryFromAnswers(switched, { ...base, known: true, size: 8 });
+
+    expect(valuesFromQuery(switched, new URLSearchParams(query))).toEqual({
+      ...defaults,
+      known: 'true',
+      size: '8',
+    });
+  });
+
+  test('keeps the default for a hidden field the query sets badly', () => {
+    expect(valuesFromQuery(switched, new URLSearchParams('size=abc'))).toEqual({
+      ...defaults,
+      known: 'false',
+      size: '5',
+    });
+  });
+});
+
 describe('hrefWithQuery', () => {
   test('adds the query after a "?"', () => {
     expect(hrefWithQuery('/estimate', 'area=2400')).toBe('/estimate?area=2400');

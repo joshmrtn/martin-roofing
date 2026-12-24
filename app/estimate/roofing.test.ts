@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { estimate } from '@/app/estimate/engine/estimate';
 import { parseAnswers } from '@/app/estimate/engine/parse';
-import type { ChoiceField } from '@/app/estimate/engine/types';
+import type { ChoiceField, Field } from '@/app/estimate/engine/types';
 import { initialValues } from '@/app/estimate/format';
 import { roofing } from '@/app/estimate/roofing';
 
 /** A house with nothing extra, to change one answer at a time. */
 const colonial = {
+  knownSize: false,
   livingArea: 1800,
   stories: '2',
   pitch: 'medium',
@@ -86,8 +87,58 @@ describe('roofing estimate', () => {
   });
 
   test('describes the roof size in square feet, to the nearest 100', () => {
-    expect(roofing.describeQuantity(12.006)).toBe('About 1,200 sq ft');
-    expect(roofing.describeQuantity(24.76)).toBe('About 2,500 sq ft');
+    expect(estimate(roofing, colonial).quantityText).toBe('About 1,200 sq ft');
+    expect(
+      estimate(roofing, { ...colonial, livingArea: 2400, pitch: 'steep' })
+        .quantityText
+    ).toBe('About 1,800 sq ft');
+  });
+});
+
+describe('roofing estimate from a known roof size', () => {
+  const known = {
+    knownSize: true,
+    roofArea: 2850,
+    stories: '2',
+    pitch: 'medium',
+    material: 'asphalt',
+    layers: '1',
+    chimneys: 0,
+    skylights: 0,
+  };
+
+  test.each(['low', 'medium', 'steep'])(
+    'takes the roof area as given, whatever the pitch (%s)',
+    (pitch) => {
+      expect(estimate(roofing, { ...known, pitch }).quantity).toBeCloseTo(28.5);
+    }
+  );
+
+  test('still prices stories and a steep pitch', () => {
+    const plain = estimate(roofing, { ...known, stories: '1', pitch: 'low' });
+    const hard = estimate(roofing, { ...known, stories: '3', pitch: 'steep' });
+
+    expect(hard.low).toBeGreaterThan(plain.low);
+    expect(hard.high).toBeGreaterThan(plain.high);
+  });
+
+  test('shows the roof area as typed', () => {
+    expect(estimate(roofing, known).quantityText).toBe('2,850 sq ft');
+  });
+
+  test('asks for the roof area instead of the living area', () => {
+    const shownIds = (knownSize: string) => {
+      const result = parseAnswers(roofing.fields, {
+        ...initialValues(roofing.fields),
+        knownSize,
+      });
+      return result.ok ? Object.keys(result.answers) : [];
+    };
+
+    expect(shownIds('false')).toContain('livingArea');
+    expect(shownIds('false')).not.toContain('roofArea');
+    expect(shownIds('true')).toContain('roofArea');
+    expect(shownIds('true')).not.toContain('livingArea');
   });
 });
 
@@ -96,19 +147,42 @@ describe('roofing config', () => {
     (field): field is ChoiceField => field.kind === 'choice'
   );
 
-  /** Every way to answer the choice fields, with the colonial's numbers. */
-  const combinations = choices.reduce<Record<string, string | number>[]>(
+  /**
+   * Every way to answer the choice fields, with the colonial's numbers, from
+   * the house and from a known roof size.
+   */
+  const combinations = choices.reduce<
+    Record<string, string | number | boolean>[]
+  >(
     (sets, field) =>
       sets.flatMap((set) =>
         field.options.map((option) => ({ ...set, [field.id]: option.id }))
       ),
-    [colonial]
+    [colonial, { ...colonial, knownSize: true, roofArea: 2000 }]
   );
 
   test('prices every combination of choices, low below high', () => {
     for (const answers of combinations) {
       const result = estimate(roofing, answers);
       expect(result.low, JSON.stringify(answers)).toBeLessThan(result.high);
+    }
+  });
+
+  test('points each showWhen at a real field and a possible answer', () => {
+    const answersOf = (field: Field): readonly (string | boolean)[] =>
+      field.kind === 'choice'
+        ? field.options.map((option) => option.id)
+        : field.kind === 'toggle'
+          ? [true, false]
+          : [];
+
+    for (const { id, showWhen } of roofing.fields) {
+      if (!showWhen) continue;
+      const controller = roofing.fields.find(
+        (field) => field.id === showWhen.field
+      );
+      expect(controller, id).toBeDefined();
+      if (controller) expect(answersOf(controller), id).toContain(showWhen.is);
     }
   });
 

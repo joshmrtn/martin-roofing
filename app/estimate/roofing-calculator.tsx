@@ -44,8 +44,9 @@ export function RoofingCalculator({
           >
             <p>
               The calculator uses your living area and number of stories to
-              estimate roof area. Steeper roofs use more material and take more
-              work, so they lead to a higher price range.
+              estimate roof area, unless you enter it yourself. Steeper roofs
+              use more material and take more work, so they lead to a higher
+              price range.
             </p>
             <p>
               The price is only a range because material prices, the season, and

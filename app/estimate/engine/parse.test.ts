@@ -78,6 +78,68 @@ describe('parseAnswers', () => {
     });
   });
 
+  describe('toggle fields', () => {
+    const toggles: readonly Field[] = [
+      { kind: 'toggle', id: 'known', label: 'Known' },
+    ];
+
+    test.each([
+      ['true', true],
+      ['false', false],
+    ])('turn %j into %j', (known, answer) => {
+      expect(parseAnswers(toggles, { known })).toEqual({
+        ok: true,
+        answers: { known: answer },
+      });
+    });
+
+    test.each([
+      [undefined, 'required'],
+      ['yes', 'unknownOption'],
+    ])('report %j as %s', (known, code) => {
+      expect(parseAnswers(toggles, { known })).toEqual({
+        ok: false,
+        issues: { known: code },
+      });
+    });
+  });
+
+  describe('fields shown for one answer', () => {
+    const switched: readonly Field[] = [
+      { kind: 'toggle', id: 'known', label: 'Known' },
+      {
+        kind: 'number',
+        id: 'size',
+        label: 'Size',
+        min: 1,
+        max: 10,
+        default: 5,
+        showWhen: { field: 'known', is: true },
+      },
+      {
+        kind: 'number',
+        id: 'guess',
+        label: 'Guess',
+        min: 1,
+        max: 10,
+        default: 5,
+        showWhen: { field: 'known', is: false },
+      },
+    ];
+
+    test('skip a hidden field, even an invalid one', () => {
+      expect(
+        parseAnswers(switched, { known: 'false', size: 'abc', guess: '3' })
+      ).toEqual({ ok: true, answers: { known: false, guess: 3 } });
+    });
+
+    test('check a shown field', () => {
+      expect(
+        parseAnswers(switched, { known: 'true', size: 'abc', guess: '3' })
+      ).toEqual({ ok: false, issues: { size: 'notANumber' } });
+    });
+  });
+
   test('reports every field with a problem, not just the first', () => {
     const result = parseAnswers(fields, { area: 'abc', material: 'gold' });
 

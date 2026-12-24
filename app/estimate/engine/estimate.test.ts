@@ -83,6 +83,19 @@ describe('estimate', () => {
     expect(result).toMatchObject({ low: 3000, high: 5000 });
   });
 
+  test("describes the quantity in the config's words, from the answers", () => {
+    const described: EstimateConfig = {
+      ...config,
+      describeQuantity: (units, answers) =>
+        `${units} units of ${answers.choice('material')}`,
+    };
+
+    expect(
+      estimate(described, { area: 1000, material: 'fancy', removal: 'none' })
+        .quantityText
+    ).toBe('10 units of fancy');
+  });
+
   test('adds up the per-unit prices, one line each', () => {
     const result = estimate(config, {
       area: 1000,
@@ -151,6 +164,33 @@ describe('estimate', () => {
       { field: 'removal', amount: { low: 0, high: 0 } },
       { field: 'posts', amount: { low: 150, high: 240 } },
     ]);
+  });
+
+  describe('toggles', () => {
+    // Doubles the size while on, so the quantity shows which way it read.
+    const doubled: EstimateConfig = {
+      ...config,
+      fields: [
+        ...config.fields,
+        { kind: 'toggle', id: 'double', label: 'Double' },
+      ],
+      quantity: (answers) =>
+        (answers.number('area') / 100) * (answers.toggle('double') ? 2 : 1),
+    };
+    const answers = { area: 1000, material: 'basic', removal: 'none' };
+
+    test.each([
+      [false, 10],
+      [true, 20],
+    ])('can be read by the quantity (%j)', (double, quantity) => {
+      expect(estimate(doubled, { ...answers, double }).quantity).toBe(quantity);
+    });
+
+    test('fail loudly when the answer is not a boolean', () => {
+      expect(() =>
+        estimate(doubled, { ...answers, double: 'true' })
+      ).toThrowError(/double/);
+    });
   });
 
   describe('fails loudly, instead of returning NaN, when', () => {

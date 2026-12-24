@@ -5,6 +5,11 @@ type BaseField = {
   /** Key in the answers and in the page URL. */
   id: string;
   label: string;
+  /**
+   * Show (and check) this field only while another field has this answer.
+   * While hidden, it's left out of the answers and the page URL.
+   */
+  showWhen?: { field: string; is: string | boolean };
 };
 
 /** A typed-in number, such as living area. */
@@ -15,6 +20,8 @@ export type NumberField = BaseField & {
   default: number;
   /** Shown after the field, such as "sq ft". */
   unit?: string;
+  /** Helper text shown under the field. */
+  hint?: string;
 };
 
 export type ChoiceOption = { id: string; label: string };
@@ -33,19 +40,25 @@ export type CountField = BaseField & {
   max: number;
 };
 
-export type Field = NumberField | ChoiceField | CountField;
+/** On or off, off at first, such as "I know my roof size". */
+export type ToggleField = BaseField & {
+  kind: 'toggle';
+};
+
+export type Field = NumberField | ChoiceField | CountField | ToggleField;
 
 /**
- * Validated answers, keyed by field id: option ids for choice fields, numbers
- * for the others. Build them with `parseAnswers`, which checks them against
+ * Validated answers, keyed by field id: option ids for choice fields,
+ * booleans for toggles, numbers for the others. Hidden fields are left out. Build them with `parseAnswers`, which checks them against
  * the config.
  */
-export type Answers = Readonly<Record<string, string | number>>;
+export type Answers = Readonly<Record<string, string | number | boolean>>;
 
 /** Typed access to the answers, for a config's `quantity`. */
 export type AnswerReader = {
   number(id: string): number;
   choice(id: string): string;
+  toggle(id: string): boolean;
 };
 
 /** A dollar range per unit of quantity for each option of a choice field. */
@@ -80,8 +93,11 @@ export type EstimateConfig = {
   quantity(answers: AnswerReader): number;
   /** Names the quantity in the breakdown, such as "Roof size". */
   quantityLabel: string;
-  /** The quantity in words for the breakdown, such as "About 1,200 sq ft". */
-  describeQuantity(quantity: number): string;
+  /**
+   * The quantity in words for the breakdown, such as "About 1,200 sq ft".
+   * Gets the answers too, to tell a measured size from a worked-out one.
+   */
+  describeQuantity(quantity: number, answers: AnswerReader): string;
   /** Per-unit prices, summed; the first is usually the material. */
   perUnit: readonly PerUnitPrice[];
   multipliers: readonly Multiplier[];
@@ -95,5 +111,7 @@ export type EstimateLine = { field: string; amount: Range };
 
 export type Estimate = Range & {
   quantity: number;
+  /** The quantity in words, from the config's `describeQuantity`. */
+  quantityText: string;
   lines: readonly EstimateLine[];
 };
