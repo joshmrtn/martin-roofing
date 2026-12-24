@@ -5,6 +5,6 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     // Tests sit next to the code they test.
-    include: ['app/**/*.test.ts'],
+    include: ['app/**/*.test.ts', 'checks/**/*.test.ts'],
   },
 });
