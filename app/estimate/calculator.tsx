@@ -5,7 +5,11 @@ import { estimate } from '@/app/estimate/engine/estimate';
 import { parseAnswers, type IssueCode } from '@/app/estimate/engine/parse';
 import type { EstimateConfig, Field } from '@/app/estimate/engine/types';
 import { formatRange, initialValues } from '@/app/estimate/format';
-import { queryFromAnswers, valuesFromQuery } from '@/app/estimate/query';
+import {
+  hrefWithQuery,
+  queryFromAnswers,
+  valuesFromQuery,
+} from '@/app/estimate/query';
 import { site } from '@/app/site';
 import { ButtonAnchor } from '@/app/ui/button';
 import { Card } from '@/app/ui/card';
@@ -21,6 +25,16 @@ type CalculatorProps = {
   disclaimer: ReactNode;
   /** Pictures for choice options, by field id, then option id. */
   optionArt?: Readonly<Record<string, Readonly<Record<string, ReactNode>>>>;
+  /** Where shared links open: the page that reads answers from its URL. */
+  sharePath: string;
+  /**
+   * Keep the answers in this page's URL. Off where the form is embedded on
+   * another page, so that page's URL stays clean; its share button still
+   * links to `sharePath` with the answers.
+   */
+  keepInUrl?: boolean;
+  /** Level of the "Your Estimate" heading, to fit the page's outline. */
+  headingLevel?: 2 | 3;
 };
 
 /** How much each breakdown line is rounded, so it doesn't look exact. */
@@ -49,12 +63,16 @@ function messageFor(field: Field, code: IssueCode): string {
 
 /**
  * An estimate form for any trade's config. The price updates as the visitor
- * answers, and the answers are kept in the page URL so the estimate can be
- * shared as a link. Rendered on the client: the config holds functions,
+ * answers, and the answers can be shared as a link to `sharePath`. Rendered on the client: the config holds functions,
  * which can't be passed from a server component, so a client file imports
  * it and renders this.
  */
 export function Calculator(props: CalculatorProps) {
+  if (props.keepInUrl === false) {
+    return (
+      <CalculatorForm {...props} initial={initialValues(props.config.fields)} />
+    );
+  }
   // The page is prerendered without a URL, so the HTML holds the form at
   // its defaults; reading the query string waits for the browser (Next
   // requires the Suspense boundary for it, or the build fails).
@@ -88,14 +106,18 @@ function CalculatorFromUrl(props: CalculatorProps) {
 
 /**
  * The form itself, starting from `initial` (only read on the first render).
- * Each change to valid answers replaces the URL's query string, without a
- * new history entry, so the back button leaves the page in one step.
+ * With `keepInUrl`, each change to valid answers replaces the URL's query
+ * string, without a new history entry, so the back button leaves the page
+ * in one step.
  */
 function CalculatorForm({
   config,
   extras,
   disclaimer,
   optionArt,
+  sharePath,
+  keepInUrl = true,
+  headingLevel = 2,
   initial,
 }: CalculatorProps & { initial: Readonly<Record<string, string>> }) {
   const [values, setValues] = useState(initial);
@@ -123,11 +145,14 @@ function CalculatorForm({
     const result = parseAnswers(config.fields, next);
     if (!result.ok) return;
     setValidValues(next);
-    const query = queryFromAnswers(config.fields, result.answers);
+    if (!keepInUrl) return;
     window.history.replaceState(
       null,
       '',
-      query ? `?${query}` : window.location.pathname
+      hrefWithQuery(
+        window.location.pathname,
+        queryFromAnswers(config.fields, result.answers)
+      )
     );
   }
   const touch = (id: string) =>
@@ -184,6 +209,11 @@ function CalculatorForm({
   const drawer = config.fields.filter((field) =>
     extras.fields.includes(field.id)
   );
+  const shareUrl = hrefWithQuery(
+    sharePath,
+    lastValid.ok ? queryFromAnswers(config.fields, lastValid.answers) : ''
+  );
+  const Heading = `h${headingLevel}` as const;
   const labelFor = (field: string) =>
     [...config.perUnit, ...config.addOns].find((rule) => rule.field === field)
       ?.label ?? field;
@@ -214,7 +244,9 @@ function CalculatorForm({
       </form>
 
       <Card className="flex flex-col gap-4 lg:sticky lg:top-8">
-        <h2 className="text-xl font-bold tracking-tight">Your Estimate</h2>
+        <Heading className="text-xl font-bold tracking-tight">
+          Your Estimate
+        </Heading>
         {result && (
           <div
             className={clsx('flex flex-col gap-4 transition-opacity', {
@@ -253,6 +285,7 @@ function CalculatorForm({
         </ButtonAnchor>
         <ShareButton
           title={`Your ${site.name} Estimate`}
+          url={shareUrl}
           copiedMessage="Link copied"
           failedMessage="Couldn't copy the link. Copy it from the address bar."
         >

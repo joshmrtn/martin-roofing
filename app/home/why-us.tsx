@@ -22,7 +22,7 @@ const reasons = [
 /** Why a homeowner should trust this roofer. */
 export function WhyUs() {
   return (
-    <Section id="why-us" title="Why Pick Us?">
+    <Section id="why-us" title="Why Pick Us?" tone="surface">
       <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {reasons.map((reason) => (
           <li key={reason.title} className="flex flex-col gap-2">

@@ -24,7 +24,7 @@ const reviews = [
  */
 export function Reviews() {
   return (
-    <Section id="reviews" title="Our Customers Love Us" tone="surface">
+    <Section id="reviews" title="Our Customers Love Us">
       <p className="text-fg-muted">4.9 average from 142 reviews</p>
       <ul className="grid gap-6 lg:grid-cols-3">
         {reviews.map((review) => (

@@ -1,6 +1,7 @@
 import heroImage from '@/public/images/hero-roofs.jpg';
 import { site } from '@/app/site';
-import { ButtonAnchor, ButtonLink } from '@/app/ui/button';
+import { calculatorId } from '@/app/estimate/links';
+import { ButtonAnchor } from '@/app/ui/button';
 import { Container } from '@/app/ui/container';
 import { OptimizedImage } from '@/app/ui/optimized-image';
 
@@ -20,9 +21,9 @@ export function Hero() {
             A new roof buys peace of mind for years to come.
           </p>
           <div className="flex flex-wrap gap-4">
-            <ButtonLink href="/estimate" size="lg">
+            <ButtonAnchor href={`#${calculatorId}`} size="lg">
               Free Estimate
-            </ButtonLink>
+            </ButtonAnchor>
             <ButtonAnchor href={site.phone.href} variant="secondary" size="lg">
               {site.phone.display}
             </ButtonAnchor>

@@ -1,4 +1,5 @@
 import { ClosingCta } from '@/app/home/closing-cta';
+import { Estimate } from '@/app/home/estimate';
 import { Hero } from '@/app/home/hero';
 import { Reviews } from '@/app/home/reviews';
 import { ServiceArea } from '@/app/home/service-area';
@@ -10,6 +11,7 @@ export default function Home() {
     <>
       <Hero />
       <Services />
+      <Estimate />
       <WhyUs />
       <Reviews />
       <ServiceArea />
