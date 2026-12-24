@@ -1,5 +1,6 @@
 import { Card } from '@/app/ui/card';
 import { Section } from '@/app/ui/section';
+import { StarRating } from '@/app/ui/star-rating';
 
 const reviews = [
   {
@@ -18,14 +19,14 @@ const reviews = [
   },
 ];
 
-/**
- * Customer quotes. The rating is text for now; stars come later and need 3:1
- * contrast (amber `--accent` on the page is only 1.61:1).
- */
+/** Customer quotes, under the average rating as stars and text. */
 export function Reviews() {
   return (
     <Section id="reviews" title="Our Customers Love Us">
-      <p className="text-fg-muted">4.9 average from 142 reviews</p>
+      <p className="flex flex-wrap items-center gap-3 text-fg-muted">
+        <StarRating rating={4.9} />
+        4.9 average from 142 reviews
+      </p>
       <ul className="grid gap-6 lg:grid-cols-3">
         {reviews.map((review) => (
           <li key={review.author}>
