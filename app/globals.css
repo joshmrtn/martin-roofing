@@ -104,6 +104,13 @@ body {
   color: var(--foreground);
 }
 
+/* Jumps within a page glide there, unless the visitor asks for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 /*
  * Heights for the site chrome, so other rules can make room for it. The
  * notice's fits two lines of text on phones and one from `sm` up.
