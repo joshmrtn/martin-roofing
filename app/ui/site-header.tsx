@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { site } from '@/app/site';
-import { ButtonLink } from '@/app/ui/button';
 import { Container } from '@/app/ui/container';
+import { EstimateButton } from '@/app/ui/estimate-button';
 import { TextAnchor } from '@/app/ui/text-link';
 
 /**
@@ -21,7 +21,7 @@ export function SiteHeader() {
         </Link>
         <div className="hidden items-center gap-6 sm:flex">
           <TextAnchor href={site.phone.href}>{site.phone.display}</TextAnchor>
-          <ButtonLink href="/estimate">Free Estimate</ButtonLink>
+          <EstimateButton />
         </div>
       </Container>
     </header>

@@ -1,5 +1,6 @@
 import { site } from '@/app/site';
-import { ButtonAnchor, ButtonLink } from '@/app/ui/button';
+import { ButtonAnchor } from '@/app/ui/button';
+import { EstimateButton } from '@/app/ui/estimate-button';
 
 /**
  * Call and estimate buttons fixed to the bottom of the screen on phones.
@@ -16,7 +17,7 @@ export function MobileActionBar() {
       <ButtonAnchor href={site.phone.href} variant="secondary">
         {site.phone.display}
       </ButtonAnchor>
-      <ButtonLink href="/estimate">Free Estimate</ButtonLink>
+      <EstimateButton />
     </nav>
   );
 }
