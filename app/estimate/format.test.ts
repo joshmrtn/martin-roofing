@@ -13,7 +13,7 @@ describe('formatRange', () => {
 });
 
 describe('initialValues', () => {
-  test('gives each field its default as a string, and counts 0', () => {
+  test('gives each field its default as a string, counts 0, toggles off', () => {
     const fields: readonly Field[] = [
       {
         kind: 'number',
@@ -31,12 +31,14 @@ describe('initialValues', () => {
         default: 'basic',
       },
       { kind: 'count', id: 'posts', label: 'Posts', max: 3 },
+      { kind: 'toggle', id: 'known', label: 'Known' },
     ];
 
     expect(initialValues(fields)).toEqual({
       area: '5',
       material: 'basic',
       posts: '0',
+      known: 'false',
     });
   });
 });

@@ -16,14 +16,21 @@ export function formatRange(range: Range, roundTo = 1): string {
   return `${dollars.format(low)}–${dollars.format(high)}`;
 }
 
-/** The form's starting values: each field's default, and 0 for counts. */
+/**
+ * The form's starting values: each field's default, 0 for counts, and off
+ * for toggles.
+ */
 export function initialValues(
   fields: readonly Field[]
 ): Record<string, string> {
   return Object.fromEntries(
     fields.map((field) => [
       field.id,
-      field.kind === 'count' ? '0' : String(field.default),
+      field.kind === 'count'
+        ? '0'
+        : field.kind === 'toggle'
+          ? 'false'
+          : String(field.default),
     ])
   );
 }

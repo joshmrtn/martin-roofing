@@ -2,7 +2,11 @@ import clsx from 'clsx';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState, type ReactNode } from 'react';
 import { estimate } from '@/app/estimate/engine/estimate';
-import { parseAnswers, type IssueCode } from '@/app/estimate/engine/parse';
+import {
+  parseAnswers,
+  shownFields,
+  type IssueCode,
+} from '@/app/estimate/engine/parse';
 import type { EstimateConfig, Field } from '@/app/estimate/engine/types';
 import { formatRange, initialValues } from '@/app/estimate/format';
 import {
@@ -16,6 +20,7 @@ import { Card } from '@/app/ui/card';
 import { Input } from '@/app/ui/input';
 import { RadioGroup } from '@/app/ui/radio-group';
 import { ShareButton } from '@/app/ui/share-button';
+import { Switch } from '@/app/ui/switch';
 
 type CalculatorProps = {
   config: EstimateConfig;
@@ -53,7 +58,8 @@ function messageFor(field: Field, code: IssueCode): string {
     case 'tooSmall':
     case 'tooBig': {
       const min = field.kind === 'number' ? field.min : 0;
-      const max = field.kind === 'choice' ? 0 : field.max;
+      const max =
+        field.kind === 'number' || field.kind === 'count' ? field.max : 0;
       return `Enter a number from ${count(min)} to ${count(max)}`;
     }
     case 'unknownOption':
@@ -159,6 +165,17 @@ function CalculatorForm({
     setTouched((current) => new Set(current).add(id));
 
   function renderField(field: Field) {
+    if (field.kind === 'toggle') {
+      return (
+        <Switch
+          key={field.id}
+          name={field.id}
+          label={field.label}
+          checked={values[field.id] === 'true'}
+          onChange={(event) => set(field.id, String(event.target.checked))}
+        />
+      );
+    }
     if (field.kind === 'choice') {
       return (
         <RadioGroup
@@ -185,6 +202,7 @@ function CalculatorForm({
             ? `${field.label} (${field.unit})`
             : field.label
         }
+        hint={field.kind === 'number' ? field.hint : undefined}
         value={values[field.id]}
         onChange={(event) => set(field.id, event.target.value)}
         onBlur={() => touch(field.id)}
@@ -203,12 +221,11 @@ function CalculatorForm({
     );
   }
 
-  const main = config.fields.filter(
-    (field) => !extras.fields.includes(field.id)
-  );
-  const drawer = config.fields.filter((field) =>
-    extras.fields.includes(field.id)
-  );
+  // Hidden fields aren't rendered, but their values stay in state, so
+  // turning a toggle off and on again brings back what was typed.
+  const shown = shownFields(config.fields, values);
+  const main = shown.filter((field) => !extras.fields.includes(field.id));
+  const drawer = shown.filter((field) => extras.fields.includes(field.id));
   const shareUrl = hrefWithQuery(
     sharePath,
     lastValid.ok ? queryFromAnswers(config.fields, lastValid.answers) : ''
@@ -265,9 +282,7 @@ function CalculatorForm({
             </output>
             <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
               <dt className="text-fg-muted">{config.quantityLabel}</dt>
-              <dd className="text-right">
-                {config.describeQuantity(result.quantity)}
-              </dd>
+              <dd className="text-right">{result.quantityText}</dd>
               {result.lines.map((line) => (
                 <div key={line.field} className="contents">
                   <dt className="text-fg-muted">{labelFor(line.field)}</dt>

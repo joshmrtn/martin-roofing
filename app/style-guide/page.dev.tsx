@@ -4,6 +4,7 @@ import { Badge } from '@/app/ui/badge';
 import { Button, ButtonLink } from '@/app/ui/button';
 import { Card } from '@/app/ui/card';
 import { Input } from '@/app/ui/input';
+import { Switch } from '@/app/ui/switch';
 import { TextLink } from '@/app/ui/text-link';
 import { ColorTokens } from '@/app/style-guide/color-tokens';
 import { readColorTokens } from '@/app/style-guide/read-tokens';
@@ -70,6 +71,13 @@ export default function StyleGuide() {
           />
           <Input label="Valid" defaultValue="2,400" success="Looks good." />
           <Input label="Disabled" defaultValue="Can't edit this" disabled />
+        </div>
+      </Section>
+
+      <Section title="Switch">
+        <div className="flex flex-col gap-4">
+          <Switch label="Off" />
+          <Switch label="On" defaultChecked />
         </div>
       </Section>
 

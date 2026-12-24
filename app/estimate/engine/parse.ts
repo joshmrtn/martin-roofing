@@ -47,19 +47,46 @@ function schemaFor(field: Field) {
         .refine((id) => field.options.some((option) => option.id === id), {
           error: 'unknownOption',
         });
+    case 'toggle':
+      return z
+        .string({ error: 'required' })
+        .refine((value) => value === 'true' || value === 'false', {
+          error: 'unknownOption',
+        })
+        .transform((value) => value === 'true');
   }
 }
 
 /**
+ * The fields shown for these raw values: each `showWhen` is checked against
+ * the raw value of the field it names, as that field would parse.
+ */
+export function shownFields(
+  fields: readonly Field[],
+  raw: Readonly<Record<string, string | undefined>>
+): readonly Field[] {
+  return fields.filter(({ showWhen }) => {
+    if (!showWhen) return true;
+    const controller = fields.find((field) => field.id === showWhen.field);
+    if (!controller) return false;
+    const parsed = schemaFor(controller).safeParse(raw[controller.id]);
+    return parsed.success && parsed.data === showWhen.is;
+  });
+}
+
+/**
  * Checks raw form or URL strings against the fields and turns them into
- * typed answers, or reports the first problem with each field.
+ * typed answers, or reports the first problem with each field. Fields hidden
+ * by `showWhen` are skipped: whatever they hold doesn't count.
  */
 export function parseAnswers(
   fields: readonly Field[],
   raw: Readonly<Record<string, string | undefined>>
 ): ParseResult {
   const schema = z.object(
-    Object.fromEntries(fields.map((field) => [field.id, schemaFor(field)]))
+    Object.fromEntries(
+      shownFields(fields, raw).map((field) => [field.id, schemaFor(field)])
+    )
   );
   const result = schema.safeParse(raw);
   if (result.success) return { ok: true, answers: result.data };

@@ -26,6 +26,11 @@ function reader(answers: Answers): AnswerReader {
       if (typeof value !== 'string') throw wrongType(id, 'string');
       return value;
     },
+    toggle(id) {
+      const value = answers[id];
+      if (typeof value !== 'boolean') throw wrongType(id, 'boolean');
+      return value;
+    },
   };
 }
 
@@ -75,5 +80,10 @@ export function estimate(config: EstimateConfig, answers: Answers): Estimate {
     low: lines.reduce((sum, line) => sum + line.amount.low, 0),
     high: lines.reduce((sum, line) => sum + line.amount.high, 0),
   };
-  return { ...roundOutward(total, config.roundTo), quantity, lines };
+  return {
+    ...roundOutward(total, config.roundTo),
+    quantity,
+    quantityText: config.describeQuantity(quantity, read),
+    lines,
+  };
 }
