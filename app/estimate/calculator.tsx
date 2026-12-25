@@ -141,7 +141,7 @@ function CalculatorForm({
   const parsed = parseAnswers(config.fields, values);
   const lastValid = parseAnswers(config.fields, validValues);
   const result = lastValid.ok ? estimate(config, lastValid.answers) : undefined;
-  // Dim the price while a shown error means it's out of date.
+  // Mute the price, and say why, while a shown error means it's out of date.
   const stale =
     !parsed.ok && Object.keys(parsed.issues).some((id) => touched.has(id));
 
@@ -266,8 +266,8 @@ function CalculatorForm({
         </Heading>
         {result && (
           <div
-            className={clsx('flex flex-col gap-4 transition-opacity', {
-              'opacity-50': stale,
+            className={clsx('flex flex-col gap-4 transition-colors', {
+              'text-fg-muted': stale,
             })}
           >
             {/* Only the price is announced when it changes, not the
@@ -280,6 +280,15 @@ function CalculatorForm({
             >
               {formatRange(result)}
             </output>
+            {/* Always in the page, so screen readers watch it before it
+                fills, and always one line tall, so the buttons below don't
+                move just as someone presses one. */}
+            <p
+              role="status"
+              className="-mt-2 min-h-5 text-sm font-medium text-danger"
+            >
+              {stale && 'Not updated. Check your answers.'}
+            </p>
             <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
               <dt className="text-fg-muted">{config.quantityLabel}</dt>
               <dd className="text-right">{result.quantityText}</dd>
