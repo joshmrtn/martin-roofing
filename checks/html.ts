@@ -107,6 +107,20 @@ export function elementIds(html: string): Set<string> {
   );
 }
 
+/**
+ * The content of a meta tag, or undefined if the page has no such tag. Open
+ * Graph tags are keyed by `property`, all others by `name`.
+ */
+export function metaContent(html: string, key: string): string | undefined {
+  return readTags(html)
+    .find(
+      ({ name, attributes }) =>
+        name === 'meta' &&
+        (attributes.get('property') ?? attributes.get('name')) === key
+    )
+    ?.attributes.get('content');
+}
+
 /** Whether the page asks search engines not to index it. */
 export function isNoindex(html: string): boolean {
   return readTags(html).some(

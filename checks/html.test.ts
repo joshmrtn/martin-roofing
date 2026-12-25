@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { assetUrls, elementIds, isNoindex, pageLinks } from '@/checks/html';
+import {
+  assetUrls,
+  elementIds,
+  isNoindex,
+  metaContent,
+  pageLinks,
+} from '@/checks/html';
 
 describe('pageLinks', () => {
   test('finds the href of every link', () => {
@@ -65,6 +71,23 @@ describe('elementIds', () => {
 
   test('does not mistake data-id for id', () => {
     expect(elementIds('<div data-id="x"></div>')).toEqual(new Set());
+  });
+});
+
+describe('metaContent', () => {
+  test('finds a tag by its property, as Open Graph tags are written', () => {
+    const html = '<meta property="og:title" content="Nuts &amp; Bolts"/>';
+    expect(metaContent(html, 'og:title')).toBe('Nuts & Bolts');
+  });
+
+  test('finds a tag by its name', () => {
+    const html = '<meta name="twitter:card" content="summary"/>';
+    expect(metaContent(html, 'twitter:card')).toBe('summary');
+  });
+
+  test('is undefined without the tag', () => {
+    const html = '<meta property="og:image:width" content="1200"/>';
+    expect(metaContent(html, 'og:image')).toBeUndefined();
   });
 });
 

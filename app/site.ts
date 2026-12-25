@@ -6,6 +6,8 @@ export const site = {
     display: '(978) 555-0142',
     href: 'tel:+19785550142',
   },
+  // Where the site is served. Link previews need full URLs.
+  url: 'https://martin-roofing.joshmrtn.workers.dev',
   // Where the demo notice sends visitors who want a site like this one.
   authorUrl: 'https://joshmrtn.com',
   sourceUrl: 'https://github.com/joshmrtn/martin-roofing',

@@ -11,7 +11,14 @@ import {
   calculatorPages,
   estimatePath,
 } from '@/app/estimate/links';
-import { assetUrls, elementIds, isNoindex, pageLinks } from '@/checks/html';
+import { site } from '@/app/site';
+import {
+  assetUrls,
+  elementIds,
+  isNoindex,
+  metaContent,
+  pageLinks,
+} from '@/checks/html';
 import { devRoute, fileRoute, resolveLocal, routeFile } from '@/checks/routes';
 
 const outDir = 'out';
@@ -78,6 +85,19 @@ describe('static export', () => {
 
     test('is marked noindex', () => {
       expect(isNoindex(page)).toBe(true);
+    });
+
+    test('has a link preview', () => {
+      expect(metaContent(page, 'og:title')).toBeTruthy();
+      expect(metaContent(page, 'og:description')).toBeTruthy();
+      expect(metaContent(page, 'twitter:card')).toBe('summary_large_image');
+
+      // Apps that show previews need the image's full URL.
+      const image = metaContent(page, 'og:image') ?? '';
+      expect(image).toMatch(/^https:/);
+      const { origin, pathname } = new URL(image);
+      expect(origin).toBe(site.url);
+      expect(files).toContain(pathname.slice(1));
     });
 
     test('links only to pages and ids that exist', () => {

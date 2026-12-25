@@ -7,6 +7,7 @@ import { SiteHeader } from '@/app/ui/site-header';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: {
     default: 'Martin Roofing',
     template: `%s | ${site.name}`,
