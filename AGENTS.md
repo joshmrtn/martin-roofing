@@ -12,6 +12,9 @@ Never use `yarn` or `npm`.
 
 Run `pnpm check` to check for issues before proposing changes.
 
+Test UI using `pnpm test:browser` before offering to merge. It tests the last
+build, so run `pnpm check` first.
+
 ## Code Conventions
 
 - All application code lives under `app/`, imported with the `@/` alias.
