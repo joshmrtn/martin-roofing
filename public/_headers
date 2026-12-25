@@ -1,0 +1,17 @@
+# Response headers, read by Cloudflare. "!" removes its default value first,
+# since setting a header twice joins the two values.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+
+# Scripts, styles and optimized photos, whose names contain a hash. Cached for
+# only a day because these rules also apply to 404s: a file that was briefly
+# missing during a deploy would otherwise stay missing for that visitor.
+/_next/static/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/nextImageExportOptimizer/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
