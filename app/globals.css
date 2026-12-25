@@ -125,6 +125,19 @@ body {
 }
 
 /*
+ * The action bar covers the bottom of the screen on phones. This makes the
+ * browser scroll a focused control clear of it, with extra room for the rest
+ * of a radio tile and its focus ring, which reach below the radio itself.
+ */
+html {
+  scroll-padding-bottom: calc(var(--action-bar-h) + 1.5rem);
+
+  @variant sm {
+    scroll-padding-bottom: 0;
+  }
+}
+
+/*
  * The page starts shifted up by the notice's height, hiding it, then slides
  * down to reveal it. Moving it with `translate` doesn't count as a layout
  * shift, because nothing is laid out again. Used with `motion-safe:`.
