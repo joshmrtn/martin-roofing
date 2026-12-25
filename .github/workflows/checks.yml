@@ -41,3 +41,16 @@ jobs:
             next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
 
       - run: pnpm check
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      # Uses the site that `pnpm check` just built.
+      - run: pnpm test:browser
+
+      # Step-by-step replays of any failed browser tests.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-test-results
+          path: test-results/
+          if-no-files-found: ignore
