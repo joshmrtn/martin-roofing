@@ -79,6 +79,21 @@ describe('static export', () => {
     expect(elementIds(html.get(file) ?? '')).toContain(calculatorId);
   });
 
+  // Cloudflare reads this file to set response headers. A rule for a folder
+  // that has moved does nothing, and nothing else would report it.
+  test('has response header rules that match files', () => {
+    expect(files).toContain('_headers');
+    const folders = readFileSync(join(outDir, '_headers'), 'utf8')
+      .split(/\r?\n/)
+      .filter((line) => line.startsWith('/'))
+      .map((path) => path.slice(1).replace(/\*$/, ''));
+    expect(folders).not.toEqual([]);
+    const unmatched = folders.filter(
+      (folder) => ![...files].some((file) => file.startsWith(folder))
+    );
+    expect(unmatched).toEqual([]);
+  });
+
   describe.each(htmlFiles)('%s', (file) => {
     const page = html.get(file) ?? '';
     const route = fileRoute(file);
